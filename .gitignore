@@ -1,0 +1,5 @@
+# file compilati: si rigenerano con build.ps1
+*.exe
+*.dll
+*.ico
+*.pdb
