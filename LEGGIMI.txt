@@ -1,0 +1,17 @@
+﻿ETICHETTE
+Etichette colorate per file e cartelle su Windows.
+
+COME INSTALLARLA
+1. Estrai tutto lo zip in una cartella (non avviare l'app da dentro lo zip).
+2. Apri Etichette.exe e scegli "Sì" quando chiede di installarla.
+3. Dopo l'installazione puoi cancellare lo zip e la cartella estratta.
+
+L'app non è firmata, quindi Windows potrebbe mostrare un avviso al primo avvio.
+
+COME SI USA
+Maiusc + tasto destro su un file o una cartella, poi "Etichette".
+
+COME TOGLIERLA
+Impostazioni > App > Etichette > Disinstalla.
+
+Codice e istruzioni: https://github.com/dsaldamarco/Etichette

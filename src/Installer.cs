@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -48,7 +48,8 @@ namespace Etichette
                 catch { }
             }
             Directory.CreateDirectory(InstallDir);
-            File.Copy(Application.ExecutablePath, InstalledExe, true);
+            bool update = IsInstalled;
+            CopyContent(Application.ExecutablePath, InstalledExe);
 
             // menu del tasto destro: Esplora file blocca la dll gia' caricata, quindi ogni versione ha un nome nuovo
             string srcDll = ShellMenu.FindDll(Path.GetDirectoryName(Application.ExecutablePath));
@@ -57,12 +58,12 @@ namespace Etichette
                 foreach (var old in Directory.GetFiles(InstallDir, "Etichette.Shell*.dll"))
                     try { File.Delete(old); } catch { }
                 string dst = Path.Combine(InstallDir, "Etichette.Shell." + DateTime.Now.ToString("yyyyMMddHHmmss") + ".dll");
-                File.Copy(srcDll, dst, true);
+                CopyContent(srcDll, dst);
                 File.SetLastWriteTimeUtc(dst, DateTime.UtcNow);
             }
 
             CreateShortcut(Shortcut, InstalledExe, "Etichette colorate per file e cartelle");
-            SetStartup(true, InstalledExe);
+            if (!update) SetStartup(true, InstalledExe);   // aggiornando rispetta la scelta dell'utente
             RunInstalled("--install");   // menu del tasto destro puntato alla copia installata
 
             using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
@@ -70,13 +71,21 @@ namespace Etichette
                 k.SetValue("DisplayName", "Etichette");
                 k.SetValue("DisplayIcon", InstalledExe);
                 k.SetValue("Publisher", "Etichette");
-                k.SetValue("DisplayVersion", "1.1");
+                k.SetValue("DisplayVersion", Application.ProductVersion);
                 k.SetValue("InstallLocation", InstallDir);
                 k.SetValue("UninstallString", "\"" + InstalledExe + "\" --uninstall-app");
                 k.SetValue("NoModify", 1, RegistryValueKind.DWord);
                 k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                 k.SetValue("EstimatedSize", (int)(new FileInfo(InstalledExe).Length / 1024), RegistryValueKind.DWord);
             }
+        }
+
+        // Copia solo il contenuto: File.Copy porterebbe con se' anche il segno "scaricato da internet"
+        // dello zip, e .NET rifiuterebbe di caricare la dll del menu dentro Esplora file.
+        static void CopyContent(string from, string to)
+        {
+            if (File.Exists(to)) File.Delete(to);
+            File.WriteAllBytes(to, File.ReadAllBytes(from));
         }
 
         static void RunInstalled(string args)

@@ -1,4 +1,4 @@
-// Etichette - etichette colorate per file e cartelle, stile macOS Finder.
+﻿// Etichette - etichette colorate per file e cartelle, stile macOS Finder.
 // Logica: archiviazione etichette (NTFS alternate data stream + indice), icone cartelle colorate,
 // generazione icone e integrazione nel menu contestuale di Esplora file.
 using System;
@@ -750,7 +750,8 @@ namespace Etichette
         public static void Install()
         {
             Uninstall();
-            string dll = FindDll(Path.GetDirectoryName(Application.ExecutablePath));
+            // senza installazione usa il menu fisso: la dll appena scaricata verrebbe bloccata da Windows
+            string dll = Installer.RunningInstalled ? FindDll(Path.GetDirectoryName(Application.ExecutablePath)) : null;
             if (dll != null) InstallHandler(dll);
             else InstallStatic();
             Native.SHChangeNotify(Native.SHCNE_ASSOCCHANGED, 0, null, IntPtr.Zero);

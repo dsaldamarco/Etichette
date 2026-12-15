@@ -49,8 +49,20 @@ rinomini o li sposti su dischi NTFS. Dopo uno spostamento, **Cerca etichette in 
 
 ## Installazione
 
-Non c'è ancora una versione già compilata da scaricare, ma per crearla basta Windows a 64 bit: lo script usa il
-compilatore C# già incluso nel sistema.
+1. Scarica lo zip dall'[**ultima versione**](https://github.com/dsaldamarco/Etichette/releases/latest).
+2. Estrailo tutto in una cartella e apri `Etichette.exe`.
+3. Scegli **Sì** per installarla. Non servono permessi di amministratore.
+
+L'app non è firmata, quindi Windows potrebbe mostrare un avviso al primo avvio.
+
+Per toglierla vai in **Impostazioni › App**: puoi anche far tornare le cartelle al colore normale.
+
+<details>
+<summary><b>Compilarla dal codice</b></summary>
+
+<br>
+
+Basta Windows a 64 bit: lo script usa il compilatore C# già incluso nel sistema.
 
 ```powershell
 git clone https://github.com/dsaldamarco/Etichette.git
@@ -59,9 +71,9 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 .\Etichette.exe
 ```
 
-Al primo avvio scegli **Sì** per installarla. Non servono permessi di amministratore.
+Con `-Zip` crea anche lo zip da pubblicare, nella cartella `dist`.
 
-Per toglierla vai in **Impostazioni › App**: puoi anche far tornare le cartelle al colore normale.
+</details>
 
 ## Limiti
 

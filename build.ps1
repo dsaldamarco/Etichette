@@ -1,5 +1,6 @@
-# Compila Etichette.exe e il menu del tasto destro (Etichette.Shell.dll) con il compilatore C#
+﻿# Compila Etichette.exe e il menu del tasto destro (Etichette.Shell.dll) con il compilatore C#
 # incluso in Windows (.NET Framework 4.x): nessuna installazione richiesta.
+param([switch]$Zip)   # -Zip: crea anche lo zip da pubblicare in dist\
 $ErrorActionPreference = 'Stop'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $src = Join-Path $PSScriptRoot 'src\*.cs'
@@ -19,6 +20,15 @@ Start-Process -Wait -FilePath $out -ArgumentList '--make-icon', "`"$ico`""
 if ($LASTEXITCODE) { throw 'Compilazione non riuscita' }
 
 # menu del tasto destro: dll caricata da Esplora file
-& $csc /nologo /target:library /optimize+ @refs "/out:$dll" $core $shell
+& $csc /nologo /target:library /optimize+ @refs "/out:$dll" $core (Join-Path $PSScriptRoot 'src\Installer.cs') $shell
 if ($LASTEXITCODE) { throw 'Compilazione del menu non riuscita' }
 Write-Host "Creati $out e $dll"
+
+if ($Zip) {
+    $version = (Get-Item $out).VersionInfo.ProductVersion.Trim()
+    $dist = Join-Path $PSScriptRoot 'dist'
+    New-Item -ItemType Directory -Force $dist | Out-Null
+    $file = Join-Path $dist "Etichette-$version.zip"
+    Compress-Archive -Force -Path $out, $dll, (Join-Path $PSScriptRoot 'LEGGIMI.txt') -DestinationPath $file
+    Write-Host "Creato $file"
+}

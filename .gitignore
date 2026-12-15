@@ -3,3 +3,4 @@
 *.dll
 *.ico
 *.pdb
+dist/
