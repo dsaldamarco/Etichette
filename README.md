@@ -1,46 +1,121 @@
+<div align="center">
+
+<img src="docs/logo.png" width="120" alt="Tre pallini colorati: rosso, giallo e blu">
+
 # Etichette
 
-Etichette colorate per file e cartelle in Windows, come quelle del Finder di macOS.
+**Etichette colorate per file e cartelle su Windows, come nel Finder del Mac.**
 
-- **7 etichette** (rosso, arancione, giallo, verde, blu, viola, grigio), rinominabili; più etichette per elemento.
-- **Cartelle colorate** in Esplora file, con i pallini di tutte le etichette nell'angolo dell'icona.
-- **Menu del tasto destro** in Esplora file: le etichette attive hanno la spunta nel pallino, un clic aggiunge o toglie.
-  Su Windows 11 si trova in "Mostra altre opzioni" (o Maiusc + tasto destro).
-- **Finestra** con l'elenco degli elementi per etichetta, ricerca per nome, trascinamento di file sui colori.
-- **Si avvia con Windows** ridotta a icona vicino all'orologio.
+![Windows 11](https://img.shields.io/badge/Windows-11-0A84FF)
+![.NET Framework 4.x](https://img.shields.io/badge/.NET%20Framework-4.x-BF5AF2)
+![C#](https://img.shields.io/badge/C%23-WinForms-30C04F)
 
-## Compilare
+</div>
 
-Serve solo Windows (usa il compilatore C# del .NET Framework 4.x già incluso nel sistema):
+![Cartelle colorate in Esplora file, con i pallini delle etichette nell'angolo](docs/cartelle.png)
+
+Dai un colore alle cartelle importanti e le riconosci subito in Esplora file.
+Ogni cartella prende il colore dell'ultima etichetta aggiunta e mostra un pallino per ciascuna delle sue etichette.
+
+## Cosa fa
+
+### Etichette dal tasto destro
+
+<img src="docs/menu.png" align="right" width="231" alt="Menu Etichette con la spunta su Rosso, Giallo e Blu">
+
+Fai clic destro su uno o più elementi e scegli il colore:
+
+- le etichette attive hanno la **spunta nel pallino**;
+- un clic aggiunge l'etichetta, un altro clic la toglie;
+- con più elementi selezionati, il colore si applica a tutti.
+
+Su Windows 11 la voce è in **Mostra altre opzioni**. Con **Maiusc + tasto destro** ci arrivi subito.
+
+<br clear="right">
+
+### Tutto in una finestra
+
+![Finestra di Etichette con l'elenco degli elementi e i colori a sinistra](docs/finestra.png)
+
+- Filtra per colore o cerca per nome.
+- Trascina file e cartelle su un colore per etichettarli.
+- Assegna i colori alla selezione con <kbd>Ctrl</kbd> + <kbd>1</kbd>…<kbd>7</kbd>.
+- Rinomina le etichette: "Rosso" può diventare "Urgente" (tasto destro sul colore).
+
+### Sempre pronta
+
+L'app si avvia con Windows e resta vicino all'orologio. Le etichette seguono file e cartelle anche quando li
+rinomini o li sposti su dischi NTFS. Dopo uno spostamento, **Cerca etichette in una cartella…** li riporta nell'elenco.
+
+## Installazione
+
+Non c'è ancora una versione già compilata da scaricare, ma per crearla basta Windows a 64 bit: lo script usa il
+compilatore C# già incluso nel sistema.
 
 ```powershell
-.\build.ps1
+git clone https://github.com/dsaldamarco/Etichette.git
+cd Etichette
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+.\Etichette.exe
 ```
 
-Crea `Etichette.exe` e `Etichette.Shell.dll`. Avviando `Etichette.exe` l'app propone di installarsi
-(per l'utente corrente, senza permessi di amministratore) in `%LOCALAPPDATA%\Programs\Etichette`.
-Si disinstalla da Impostazioni › App.
+Al primo avvio scegli **Sì** per installarla. Non servono permessi di amministratore.
 
-## Come funziona
-
-| Cosa | Dove |
-|---|---|
-| Etichette di un file/cartella | stream NTFS alternativo `:Etichette.Tags` (segue il file se lo sposti o rinomini) |
-| Elenco degli elementi etichettati | `%LOCALAPPDATA%\Etichette\indice.tsv` |
-| Colore delle cartelle | `desktop.ini` della cartella (`IconResource`); lo stato originale è salvato nella sezione `[Etichette]` e ripristinato quando togli le etichette |
-| Icone generate | `%LOCALAPPDATA%\Etichette\icone` |
-| Menu del tasto destro | gestore COM `Etichette.Shell.*.dll` registrato in `HKCU\Software\Classes` |
-| Errori | `%LOCALAPPDATA%\Etichette\errori.log` |
-
-### Codice
-
-- `src/Core.cs` – archiviazione etichette, cartelle colorate, icone, registrazione del menu
-- `src/MainForm.cs` – finestra principale e icona vicino all'orologio
-- `src/Program.cs` – avvio e comandi da riga di comando (`--add`, `--remove`, `--toggle`, `--clear`, `--get`, …)
-- `src/Installer.cs` – installazione, avvio con Windows, disinstallazione
-- `src/shell/ShellExt.cs` – menu del tasto destro con le spunte (caricato da Esplora file)
+Per toglierla vai in **Impostazioni › App**: puoi anche far tornare le cartelle al colore normale.
 
 ## Limiti
 
-Esplora file non permette di disegnare pallini accanto al nome né di cambiare l'icona di un singolo file:
-il colore e i pallini si vedono sulle **cartelle**; per i **file** l'etichetta si vede nella finestra di Etichette.
+- **I file non cambiano aspetto in Esplora file.** Windows non permette di cambiare l'icona di un singolo file né di
+  disegnare accanto al nome. L'etichetta di un file si vede nel menu del tasto destro e nella finestra dell'app.
+- **Fuori dai dischi NTFS** (per esempio molte chiavette USB) le etichette restano solo nell'elenco dell'app e non
+  seguono i file spostati.
+
+## Dettagli tecnici
+
+<details>
+<summary><b>Dove vengono salvati i dati</b></summary>
+
+<br>
+
+| Cosa | Dove |
+|---|---|
+| Etichette di un elemento | Stream NTFS alternativo `:Etichette.Tags` |
+| Elenco degli elementi | `%LOCALAPPDATA%\Etichette\indice.tsv` |
+| Colore delle cartelle | `desktop.ini` della cartella; lo stato originale viene ripristinato quando togli le etichette |
+| Icone generate | `%LOCALAPPDATA%\Etichette\icone` |
+| Menu del tasto destro | Estensione COM registrata in `HKCU\Software\Classes` |
+| Registro errori | `%LOCALAPPDATA%\Etichette\errori.log` |
+
+</details>
+
+<details>
+<summary><b>Riga di comando</b></summary>
+
+<br>
+
+```powershell
+Etichette.exe --add rosso "C:\Percorso\Cartella"      # aggiunge un'etichetta
+Etichette.exe --remove rosso "C:\Percorso\Cartella"   # la toglie
+Etichette.exe --toggle blu "C:\Percorso\file.txt"     # la aggiunge o la toglie
+Etichette.exe --clear "C:\Percorso\file.txt"          # toglie tutte le etichette
+Etichette.exe --get "C:\Percorso\file.txt"            # mostra le etichette
+```
+
+Colori: `rosso`, `arancione`, `giallo`, `verde`, `blu`, `viola`, `grigio`.
+
+</details>
+
+<details>
+<summary><b>Struttura del codice</b></summary>
+
+<br>
+
+| File | Contenuto |
+|---|---|
+| `src/Core.cs` | Salvataggio delle etichette, cartelle colorate, icone, registrazione del menu |
+| `src/MainForm.cs` | Finestra principale e icona vicino all'orologio |
+| `src/Program.cs` | Avvio e riga di comando |
+| `src/Installer.cs` | Installazione, avvio con Windows, disinstallazione |
+| `src/shell/ShellExt.cs` | Menu del tasto destro con le spunte |
+
+</details>
